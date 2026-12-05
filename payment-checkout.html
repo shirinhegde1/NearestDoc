@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AceCoinPay - Secure Payment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .payment-container {
+            display: flex;
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .left-section {
+            flex: 1;
+            padding: 40px;
+            background: white;
+        }
+
+        .right-section {
+            flex: 1;
+            padding: 40px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .timer {
+            font-size: 14px;
+            color: #ef4444;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f9fafb;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .card-inputs {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+        }
+
+        .pay-button {
+            width: 100%;
+            padding: 16px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .pay-button:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 64, 175, 0.3);
+        }
+
+        .card-preview {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            border-radius: 16px;
+            padding: 25px;
+            color: white;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-chip {
+            width: 50px;
+            height: 40px;
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .card-number {
+            font-size: 20px;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            font-family: monospace;
+        }
+
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .card-holder, .card-expiry {
+            font-size: 14px;
+        }
+
+        .mastercard-logo {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            opacity: 0.8;
+        }
+
+        .order-summary {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-label {
+            color: #64748b;
+        }
+
+        .order-value {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .total-amount {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e40af;
+            border-top: 2px solid #e5e7eb;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .payment-container {
+                flex-direction: column;
+            }
+            
+            .left-section, .right-section {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <div class="left-section">
+            <div class="header">
+                <div class="logo">AceCoinPay</div>
+                <div class="timer">Time remaining: <span id="countdown">10:00</span></div>
+            </div>
+            
+            <form id="payment-form">
+                <div class="form-group">
+                    <label for="card-number">Card Number</label>
+                    <input type="text" id="card-number" class="input-field" placeholder="XXXX XXXX XXXX XXXX" maxlength="19">
+                </div>
+                
+                <div class="card-inputs">
+                    <div class="form-group">
+                        <label for="expiry">Expiry Date</label>
+                        <input type="text" id="expiry" class="input-field" placeholder="MM / YY" maxlength="5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cvv">CVV</label>
+                        <input type="password" id="cvv" class="input-field" placeholder="XXX" maxlength="3">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password / OTP</label>
+                    <input type="password" id="password" class="input-field" placeholder="Enter your password or OTP">
+                </div>
+                
+                <button type="button" class="pay-button">Pay Now</button>
+            </form>
+        </div>
+        
+        <div class="right-section">
+            <div class="card-preview">
+                <div class="card-chip"></div>
+                <div class="card-number">**** **** **** <span id="card-last-four">1234</span></div>
+                <div class="card-details">
+                    <div class="card-holder">JOHN DOE</div>
+                    <div class="card-expiry">12/27</div>
+                </div>
+                <div class="mastercard-logo">Mastercard</div>
+            </div>
+            
+            <div class="order-summary">
+                <div class="order-item">
+                    <span class="order-label">Company</span>
+                    <span class="order-value">TechCorp Inc.</span>
+                </div>
+                <div class="order-item">
+                    <span class="order-label">Order #</span>
+                    <span class="order-value">ORD-2023-001</span>
+                </div>
+                <div class="order-item">
+                    <span class="order-label">Product</span>
+                    <span class="order-value">Premium Subscription</span>
+                </div>
+                <div class="order-item">
+                    <span class="order-label">VAT (18%)</span>
+                    <span class="order-value">$18.00</span>
+                </div>
+                <div class="total-amount">
+                    <span>Total:</span>
+                    <span>$118.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Countdown timer
+        let timeLeft = 600; // 10 minutes in seconds
+        
+        function updateCountdown() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('countdown').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('countdown').textContent = 'EXPIRED';
+            }
+            timeLeft--;
+        }
+        
+        const timerInterval = setInterval(updateCountdown, 1000);
+        updateCountdown();
+        
+        // Card number formatting
+        document.getElementById('card-number').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 16) value = value.substring(0, 16);
+            
+            let formattedValue = '';
+            for (let i = 0; i < value.length; i++) {
+                if (i > 0 && i % 4 === 0) formattedValue += ' ';
+                formattedValue += value[i];
+            }
+            
+            e.target.value = formattedValue;
+            
+            // Update card preview with last 4 digits
+            if (value.length >= 4) {
+                document.getElementById('card-last-four').textContent = value.substring(value.length - 4);
+            }
+        });
+        
+        // Expiry date formatting
+        document.getElementById('expiry').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 4) value = value.substring(0, 4);
+            
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + ' / ' + value.substring(2);
+            }
+            
+            e.target.value = value;
+        });
+        
+        // CVV input formatting
+        document.getElementById('cvv').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
+        });
+        
+        // Pay button functionality
+        document.querySelector('.pay-button').addEventListener('click', function() {
+            alert('Payment processing would happen here. This is a demo interface.');
+        });
+    </script>
+</body>
+</html>
